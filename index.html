@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ethio Gamer Top Up - Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #162033;
+      --card-2: #1e2d47;
+      --accent: #f59e0b;
+      --teal: #0d9488;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #2c3e5a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px 14px 110px; }
+
+    .header {
+      background: linear-gradient(135deg, #162033, #0f172a);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .header h1 { font-size: 18px; color: var(--accent); }
+    .header p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .badge { background: rgba(13, 148, 136, 0.2); color: #5eead4; border: 1px solid var(--teal); padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+
+    /* 6 Main Buttons */
+    .main-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+    .main-btn {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 12px 10px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .main-btn.active { border-color: var(--accent); background: rgba(245, 158, 11, 0.14); color: var(--accent); }
+
+    /* Sub Buttons */
+    .sub-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .sub-btn {
+      background: var(--card-2);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      flex: 1;
+      min-width: 90px;
+    }
+    .sub-btn.active { background: var(--teal); border-color: #2dd4bf; color: #fff; }
+
+    /* Packages */
+    .pkg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .pkg-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pkg-card.selected { border-color: var(--accent); background: rgba(245, 158, 11, 0.12); }
+    .pkg-name { font-size: 14px; font-weight: 700; }
+    .pkg-price { font-size: 14px; font-weight: 800; color: var(--accent); }
+
+    .box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    .box label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .input {
+      width: 100%; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px;
+    }
+
+    .pay-row { display: flex; gap: 8px; }
+    .pay-btn {
+      flex: 1; padding: 10px; border-radius: 10px; border: 1.5px solid var(--border);
+      background: var(--bg); color: var(--text); font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    .pay-btn.active { border-color: var(--accent); color: var(--accent); }
+
+    .footer {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: var(--card); border-top: 1px solid var(--border); padding: 12px 14px;
+    }
+    .order-btn {
+      width: 100%; padding: 13px; border: none; border-radius: 12px;
+      background: var(--accent); color: #0b1120; font-weight: 800; font-size: 15px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <h1>Ethio Gamer Top Up</h1>
+      <p>6 Services • Instant ETB Pricing</p>
+    </div>
+    <div class="badge" id="cartSummary">0 ETB</div>
+  </div>
+
+  <!-- 6 Main Buttons -->
+  <div class="main-grid" id="mainButtons"></div>
+
+  <!-- Sub Buttons (for PUBG, Telegram, Blood Strike) -->
+  <div class="sub-bar" id="subButtons"></div>
+
+  <!-- Packages -->
+  <div class="pkg-grid" id="pkgGrid"></div>
+
+  <!-- Buyer Account / ID -->
+  <div class="box">
+    <label id="accountLabel">Player ID / Username</label>
+    <input type="text" id="accountInput" class="input" placeholder="ምሳሌ፡ 5123456789 ወይም @username">
+  </div>
+
+  <!-- Payment Method & Tx ID -->
+  <div class="box">
+    <label>የክፍያ ዘዴ (Payment Method)</label>
+    <div class="pay-row" style="margin-bottom:10px;">
+      <button class="pay-btn active" onclick="setPayment('Telebirr', this)">Telebirr</button>
+      <button class="pay-btn" onclick="setPayment('CBE Birr', this)">CBE Birr</button>
+      <button class="pay-btn" onclick="setPayment('CBE Bank', this)">CBE Bank</button>
+    </div>
+    <input type="text" id="txInput" class="input" placeholder="Transaction ID / ደረሰኝ ቁጥር">
+  </div>
+
+  <div class="footer">
+    <button class="order-btn" onclick="submitOrder()">ትእዛዝ ላክ (BUY)</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    const CATALOG = {
+      pubg: {
+        label: "1. PUBG Mobile",
+        accountLabel: "PUBG Player ID",
+        subs: {
+          uc: {
+            label: "1. UC",
+            items: [
+              { name: "60 UC", price: 200 },
+              { name: "120 UC", price: 380 },
+              { name: "180 UC", price: 550 },
+              { name: "325 UC", price: 930 },
+              { name: "385 UC", price: 1100 },
+              { name: "660 UC", price: 1800 },
+              { name: "720 UC", price: 2000 },
+              { name: "780 UC", price: 2150 },
+              { name: "985 UC", price: 2750 },
+              { name: "1800 UC", price: 4450 },
+              { name: "2125 UC", price: 5400 },
+              { name: "3850 UC", price: 9000 }
+            ]
+          },
+          prime: {
+            label: "2. PRIME",
+            items: [
+              { name: "Prime (1 Month)", price: 200 },
+              { name: "Prime (3 Months)", price: 650 },
+              { name: "Prime Plus (1 Month)", price: 1800 },
+              { name: "Prime (12 Months)", price: 2250 },
+              { name: "Prime Plus (6 Months)", price: 10800 },
+              { name: "Prime Plus (12 Months)", price: 21500 }
+            ]
+          },
+          mythic: {
+            label: "3. Mythic",
+            items: [
+              { name: "Mythic Pack (ዋጋ አስገባ)", price: 0 }
+            ]
+          }
+        }
+      },
+      freefire: {
+        label: "2. Free Fire",
+        accountLabel: "Free Fire Player ID",
+        subs: {
+          default: {
+            label: "Diamonds",
+            items: [
+              { name: "100 + 10 Global", price: 250 },
+              { name: "210 + 21 Global", price: 500 },
+              { name: "530 + 53 Global", price: 1000 },
+              { name: "1080 + 108 Global", price: 2000 },
+              { name: "2200 + 220 Global", price: 3900 }
+            ]
+          }
+        }
+      },
+      cod: {
+        label: "3. Call of Duty",
+        accountLabel: "COD Mobile Player ID",
+        subs: {
+          default: {
+            label: "CP",
+            items: [
+              { name: "420 CP", price: 1000 },
+              { name: "880 CP", price: 2000 },
+              { name: "2,400 CP", price: 5000 },
+              { name: "5,000 CP", price: 10000 },
+              { name: "10,800 CP", price: 20000 }
+            ]
+          }
+        }
+      },
+      bloodstrike: {
+        label: "4. Blood Strike",
+        accountLabel: "Blood Strike ID",
+        subs: {
+          gold: {
+            label: "1. BLOOD STRIKE",
+            items: [
+              { name: "1000+100 GOLD", price: 1800 },
+              { name: "2000+260 GOLD", price: 3500 },
+              { name: "5000+800 GOLD", price: 8000 }
+            ]
+          },
+          pass: {
+            label: "2. STRIKE PASS / LEVEL UP",
+            items: [
+              { name: "Level Up Pass", price: 500 },
+              { name: "Strike Pass Elite", price: 700 },
+              { name: "Strike Pass Premium", price: 1500 }
+            ]
+          }
+        }
+      },
+      telegram: {
+        label: "5. Telegram Star & Premium",
+        accountLabel: "Telegram @username",
+        subs: {
+          star: {
+            label: "1. STAR",
+            items: [
+              { name: "250 Stars", price: 900 },
+              { name: "350 Stars", price: 1200 },
+              { name: "500 Stars", price: 1650 },
+              { name: "750 Stars", price: 2500 },
+              { name: "1000 Stars", price: 3300 },
+              { name: "1500 Stars", price: 4800 },
+              { name: "2500 Stars", price: 8000 }
+            ]
+          },
+          premium: {
+            label: "2. PREMIUM",
+            items: [
+              { name: "3 months premium", price: 2500 },
+              { name: "6 months premium", price: 3300 },
+              { name: "12 months premium", price: 6000 }
+            ]
+          }
+        }
+      },
+      tiktok: {
+        label: "6. TikTok Coins",
+        accountLabel: "TikTok @username",
+        subs: {
+          default: {
+            label: "Coins",
+            items: [
+              { name: "100 Coins", price: 140 },
+              { name: "200 Coins", price: 500 },
+              { name: "250 Coins", price: 620 },
+              { name: "300 Coins", price: 750 },
+              { name: "500 Coins", price: 1200 },
+              { name: "800 Coins", price: 1800 },
+              { name: "1,000 Coins", price: 2250 },
+              { name: "1,500 Coins", price: 3400 },
+              { name: "2,000 Coins", price: 4500 },
+              { name: "2,500 Coins", price: 5700 },
+              { name: "3,000 Coins", price: 6900 },
+              { name: "4,000 Coins", price: 8950 }
+            ]
+          }
+        }
+      }
+    };
+
+    let currentCategory = "pubg";
+    let currentSub = "uc";
+    let selectedItem = null;
+    let currentPayment = "Telebirr";
+
+    function renderMainButtons() {
+      const container = document.getElementById("mainButtons");
+      container.innerHTML = "";
+      Object.entries(CATALOG).forEach(([key, cat]) => {
+        const btn = document.createElement("button");
+        btn.className = "main-btn" + (key === currentCategory ? " active" : "");
+        btn.textContent = cat.label;
+        btn.onclick = () => {
+          currentCategory = key;
+          const subKeys = Object.keys(CATALOG[key].subs);
+          currentSub = subKeys[0];
+          selectedItem = null;
+          updateSummary();
+          renderAll();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function renderSubButtons() {
+      const container = document.getElementById("subButtons");
+      const subs = CATALOG[currentCategory].subs;
+      const keys = Object.keys(subs);
+      container.innerHTML = "";
+
+      if (keys.length <= 1) {
+        container.style.display = "none";
+        return;
+      }
+      container.style.display = "flex";
+
+      keys.forEach(subKey => {
+        const btn = document.createElement("button");
+        btn.className = "sub-btn" + (subKey === currentSub ? " active" : "");
+        btn.textContent = subs[subKey].label;
+        btn.onclick = () => {
+          currentSub = subKey;
+          selectedItem = null;
+          updateSummary();
+          renderPackages();
+          renderSubButtons();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function renderPackages() {
+      const grid = document.getElementById("pkgGrid");
+      const items = CATALOG[currentCategory].subs[currentSub].items;
+      grid.innerHTML = "";
+
+      items.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "pkg-card" + (selectedItem && selectedItem.name === item.name ? " selected" : "");
+        card.innerHTML = `
+          <div class="pkg-name">${item.name}</div>
+          <div class="pkg-price">${item.price.toLocaleString()} ETB</div>
+        `;
+        card.onclick = () => {
+          selectedItem = item;
+          updateSummary();
+          renderPackages();
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    function setPayment(method, el) {
+      currentPayment = method;
+      document.querySelectorAll(".pay-btn").forEach(b => b.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    function updateSummary() {
+      const badge = document.getElementById("cartSummary");
+      badge.textContent = selectedItem ? `${selectedItem.price.toLocaleString()} ETB` : "0 ETB";
+    }
+
+    function renderAll() {
+      document.getElementById("accountLabel").textContent = CATALOG[currentCategory].accountLabel;
+      renderMainButtons();
+      renderSubButtons();
+      renderPackages();
+    }
+
+    function submitOrder() {
+      const account = document.getElementById("accountInput").value.trim();
+      const txId = document.getElementById("txInput").value.trim();
+
+      if (!selectedItem) return alert("እባክዎ ፓኬጅ ይምረጡ!");
+      if (!account) return alert("እባክዎ Player ID ወይም Username ያስገቡ!");
+
+      const payload = {
+        category: CATALOG[currentCategory].label,
+        sub_category: CATALOG[currentCategory].subs[currentSub].label,
+        package: selectedItem.name,
+        price_etb: selectedItem.price,
+        account,
+        payment_method: currentPayment,
+        transaction_id: txId || "Pending"
+      };
+
+      if (tg.initDataUnsafe && Object.keys(tg.initDataUnsafe).length > 0) {
+        tg.sendData(JSON.stringify(payload));
+      } else {
+        alert("Order Payload:\n" + JSON.stringify(payload, null, 2));
+      }
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
+```[cite: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+
+**አንድ ትንሽ ማስተካከያ የሚያስፈልገው ነገር：**
+* በ **TikTok Coins** ውስጥ የመጀመሪያው ፎቶ ላይ `100 Coins` ጋር የተደራረበ ጽሁፍ ስለነበረ `140 ETB` እንደ ምሳሌ አስቀምጫለሁ፤ ትክክለኛውን ዋጋ በ `CATALOG.tiktok` ውስጥ መቀየር ትችላለህ[cite: 2]。
+* የ **Mythic** ዋጋዎችንም በ `CATALOG.pubg.subs.mythic.items` ውስጥ ማስገባት ትችላለህ።
+
+ይህንን ኮድ ከ **Bot** ጋር እንዲያገናኝልህ የ Python/Node.js receiver ኮድ ልጨምርልህ ወይስ የ Mythic እና የክፍያ ቁጥሮችን ማስተካከል ትፈልጋለህ?
