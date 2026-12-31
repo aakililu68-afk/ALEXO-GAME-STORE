@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ALEXO GAME STORE - Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --accent: #00d4aa;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #1e293b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 85px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* የገና በረዶ ብናኝ (Snow Animation) */
+    #snow-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1000;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -10px;
+      color: rgba(255, 255, 255, 0.85);
+      user-select: none;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) rotate(360deg);
+      }
+    }
+
+    /* Header */
+    header {
+      background: rgba(19, 28, 49, 0.95);
+      backdrop-filter: blur(8px);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    header h1 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .back-btn {
+      background: var(--border);
+      color: var(--text);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    main {
+      padding: 16px;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      font-size: 15px;
+      margin-bottom: 12px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .cat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .cat-card:active {
+      transform: scale(0.96);
+    }
+
+    .cat-card:hover {
+      border-color: var(--accent);
+    }
+
+    .cat-img {
+      width: 68px;
+      height: 68px;
+      border-radius: 14px;
+      object-fit: cover;
+      margin-bottom: 8px;
+      background: #0f172a;
+    }
+
+    .cat-name {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .sub-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .sub-tab {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sub-tab.active {
+      background: var(--accent);
+      color: #0b1120;
+      border-color: var(--accent);
+    }
+
+    .pkg-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .pkg-card:hover {
+      border-color: var(--accent);
+    }
+
+    .pkg-img {
+      width: 58px;
+      height: 58px;
+      border-radius: 10px;
+      object-fit: cover;
+      margin-bottom: 8px;
+      background: #0f172a;
+    }
+
+    .pkg-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .pkg-price {
+      font-size: 13px;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .buy-btn {
+      background: var(--accent);
+      color: #0b1120;
+      border: none;
+      width: 100%;
+      padding: 7px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b1120;
+      color: var(--text);
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #0b1120;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pay-card {
+      background: #0f172a;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pay-card.selected {
+      border-color: var(--accent);
+      background: #132533;
+    }
+
+    .pay-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: contain;
+      background: #fff;
+      padding: 4px;
+    }
+
+    .copy-btn {
+      background: var(--border);
+      color: var(--accent);
+      border: none;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      margin-left: 6px;
+      cursor: pointer;
+    }
+
+    .order-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .status-badge {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+    }
+
+    .order-meta {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(19, 28, 49, 0.98);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0 14px;
+      z-index: 200;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+    }
+
+    .nav-icon {
+      font-size: 18px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: #0b1120;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 500;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- የገና በረዶ ብናኝ -->
+  <div id="snow-container"></div>
+
+  <header>
+    <h1 id="header-title">ALEXO GAME STORE</h1>
+    <button id="back-btn" class="back-btn hidden" onclick="goHome()">← ተመለስ</button>
+  </header>
+
+  <main>
+    <!-- 1. Home: 6 Main Buttons -->
+    <section id="view-home">
+      <div class="section-title">🎄 ምድብ ይምረጡ (Categories)</div>
+      <div class="grid-2" id="categories-grid"></div>
+    </section>
+
+    <!-- 2. Sub-categories & Packages -->
+    <section id="view-packages" class="hidden">
+      <div id="sub-tabs" class="sub-tabs"></div>
+      <div class="grid-2" id="packages-grid"></div>
+    </section>
+
+    <!-- 3. ID Check -->
+    <section id="view-id-check" class="hidden">
+      <div class="box">
+        <div class="section-title">1. የመረጡት ፓኬጅ</div>
+        <div id="selected-pkg-summary" style="font-size:14px; color:var(--accent); font-weight:700; margin-bottom:14px;"></div>
+        <label id="id-input-label" for="player-id-input">Player ID / Username ያስገቡ</label>
+        <input type="text" id="player-id-input" placeholder="ምሳሌ: 5123456789" />
+        <button class="btn-primary" onclick="verifyAndGoPayment()">ID አረጋግጥ እና ቀጥል →</button>
+      </div>
+    </section>
+
+    <!-- 4. Payment Method -->
+    <section id="view-payment" class="hidden">
+      <div class="box">
+        <div class="section-title">2. የክፍያ ዘዴ ይምረጡ</div>
+        <div id="payment-summary" style="font-size:13px; color:var(--muted); margin-bottom:12px;"></div>
+
+        <!-- CBE -->
+        <div class="pay-card selected" id="pay-cbe" onclick="selectPayment('CBE')">
+          <img src="images/IMG_20261231_103513_322.jpg" alt="CBE" class="pay-logo" onerror="this.style.display='none'" />
+          <div>
+            <div style="font-weight:700; font-size:14px;">CBE (የኢትዮጵያ ንግድ ባንክ)</div>
+            <div style="font-size:13px; color:var(--accent);">
+              1000670104994
+              <button class="copy-btn" onclick="event.stopPropagation(); copyText('1000670104994')">Copy</button>
+            </div>
+            <div style="font-size:12px; color:var(--muted);">MELAKU MESAY</div>
+          </div>
+        </div>
+
+        <!-- Telebirr -->
+        <div class="pay-card" id="pay-telebirr" onclick="selectPayment('TELEBIRR')">
+          <img src="images/IMG_20261231_103513_566.jpg" alt="Telebirr" class="pay-logo" onerror="this.style.display='none'" />
+          <div>
+            <div style="font-weight:700; font-size:14px;">TELEBIRR</div>
+            <div style="font-size:13px; color:var(--accent);">
+              0907981883
+              <button class="copy-btn" onclick="event.stopPropagation(); copyText('0907981883')">Copy</button>
+            </div>
+            <div style="font-size:12px; color:var(--muted);">MASAMO</div>
+          </div>
+        </div>
+
+        <label for="tx-ref-input" style="margin-top:10px;">የትራንዛክሽን ቁጥር / Reference (Optional)</label>
+        <input type="text" id="tx-ref-input" placeholder="ምሳሌ: FT24123456" />
+
+        <button class="btn-primary" onclick="submitOrder()">ትዕዛዙን አረጋግጥና መዝግብ</button>
+      </div>
+    </section>
+
+    <!-- 5. Persistent Orders View -->
+    <section id="view-orders" class="hidden">
+      <div class="section-title">📦 የእኔ ትዕዛዞች (My Orders)</div>
+      <div id="orders-list"></div>
+    </section>
+
+    <!-- 6. Invite Link View -->
+    <section id="view-invite" class="hidden">
+      <div class="box" style="text-align:center;">
+        <div class="section-title" style="justify-content:center;">🎁 ጓደኞችን ይጋብዙ (Invite Link)</div>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+          ይህን ሊንክ ለጓደኞችዎ በማጋራት በቀላሉ UC፣ Diamonds፣ Coins እና Stars እንዲገዙ ያድርጉ።
+        </p>
+        <input type="text" id="invite-link-input" readonly value="https://t.me/YOUR_BOT_USERNAME?start=ref_user" />
+        <button class="btn-primary" onclick="copyInviteLink()">ሊንኩን ኮፒ አድርግ (Copy Invite Link)</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Persistent Bottom Navigation (የማይጠፋ Orders በተን ያለበት) -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-home" onclick="goHome()">
+      <span class="nav-icon">🏠</span>
+      <span>መነሻ</span>
+    </button>
+    <button class="nav-btn" id="nav-orders" onclick="showOrders()">
+      <span class="nav-icon">📦</span>
+      <span>Orders</span>
+    </button>
+    <button class="nav-btn" id="nav-invite" onclick="showInvite()">
+      <span class="nav-icon">🎁</span>
+      <span>Invite</span>
+    </button>
+  </nav>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const tg = window.Telegram ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const userId = tg.initDataUnsafe?.user?.id || "guest";
+      const inviteInput = document.getElementById("invite-link-input");
+      if (inviteInput) {
+        inviteInput.value = `https://t.me/YOUR_BOT_USERNAME?start=ref_${userId}`;
+      }
+    }
+
+    const CATALOG = [
+      {
+        id: "pubg",
+        name: "PUBG MOBILE",
+        image: "images/IMG_20261231_103440_011.jpg",
+        idLabel: "PUBG Player ID ያስገቡ",
+        subs: [
+          {
+            name: "UC",
+            items: [
+              { name: "60 UC", price: 200, img: "images/IMG_20261231_103513_103.jpg" },
+              { name: "120 UC", price: 380, img: "images/IMG_20261231_103513_103.jpg" },
+              { name: "180 UC", price: 550, img: "images/IMG_20261231_103513_103.jpg" },
+              { name: "325 UC", price: 930, img: "images/IMG_20261231_103513_103.jpg" },
+              { name: "385 UC", price: 1100, img: "images/IMG_20261231_103513_103.jpg" },
+              { name: "660 UC", price: 1800, img: "images/IMG_20261231_103513_145.jpg" },
+              { name: "720 UC", price: 2000, img: "images/IMG_20261231_103513_145.jpg" },
+              { name: "780 UC", price: 2150, img: "images/IMG_20261231_103513_145.jpg" },
+              { name: "985 UC", price: 2750, img: "images/IMG_20261231_103513_145.jpg" },
+              { name: "1800 UC", price: 4450, img: "images/IMG_20261231_103513_145.jpg" },
+              { name: "2125 UC", price: 5400, img: "images/IMG_20261231_103513_145.jpg" },
+              { name: "3850 UC", price: 9000, img: "images/IMG_20261231_103513_145.jpg" }
+            ]
+          },
+          {
+            name: "PRIME",
+            items: [
+              { name: "Prime (1 Month)", price: 200, img: "images/IMG_20261231_103430_516.jpg" },
+              { name: "Prime (3 Months)", price: 650, img: "images/IMG_20261231_103430_516.jpg" },
+              { name: "Prime Plus (1 Month)", price: 1800, img: "images/IMG_20261231_103430_516.jpg" },
+              { name: "Prime (12 Months)", price: 2250, img: "images/IMG_20261231_103430_516.jpg" },
+              { name: "Prime Plus (6 Months)", price: 10800, img: "images/IMG_20261231_103430_516.jpg" },
+              { name: "Prime Plus (12 Months)", price: 21500, img: "images/IMG_20261231_103430_516.jpg" }
+            ]
+          },
+          {
+            name: "Mythic",
+            items: [
+              { name: "Mythic Emblem Value Pack", price: 770, img: "images/IMG_20261231_103513_145.jpg" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "freefire",
+        name: "FREE FIRE",
+        image: "images/IMG_20261231_103439_764.jpg",
+        idLabel: "Free Fire Player ID ያስገቡ",
+        subs: [
+          {
+            name: "Diamonds",
+            items: [
+              { name: "100 + 10 Global", price: 250, img: "images/IMG_20261231_103430_489.jpg" },
+              { name: "210 + 21 Global", price: 500, img: "images/IMG_20261231_103430_489.jpg" },
+              { name: "530 + 53 Global", price: 1000, img: "images/IMG_20261231_103430_489.jpg" },
+              { name: "1080 + 108 Global", price: 2000, img: "images/IMG_20261231_103430_489.jpg" },
+              { name: "2200 + 220 Global", price: 3900, img: "images/IMG_20261231_103430_489.jpg" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "cod",
+        name: "CALL OF DUTY",
+        image: "images/IMG_20261231_103439_969.jpg",
+        idLabel: "Call of Duty Player ID / UID ያስገቡ",
+        subs: [
+          {
+            name: "CP",
+            items: [
+              { name: "420 CP", price: 1000, img: "images/IMG_20261231_103417_692.jpg" },
+              { name: "880 CP", price: 2000, img: "images/IMG_20261231_103417_692.jpg" },
+              { name: "2,400 CP", price: 5000, img: "images/IMG_20261231_103417_692.jpg" },
+              { name: "5,000 CP", price: 10000, img: "images/IMG_20261231_103417_692.jpg" },
+              { name: "10,800 CP", price: 20000, img: "images/IMG_20261231_103417_692.jpg" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "bloodstrike",
+        name: "BLOOD STRIKE",
+        image: "images/IMG_20261231_103410_315.jpg",
+        idLabel: "Blood Strike Player ID ያስገቡ",
+        subs: [
+          {
+            name: "BLOOD STRIKE",
+            items: [
+              { name: "50+1 GOLD", price: 130, img: "images/IMG_20261231_103410_315.jpg" },
+              { name: "100+5 GOLD", price: 200, img: "images/IMG_20261231_103410_315.jpg" },
+              { name: "300+20 GOLD", price: 500, img: "images/IMG_20261231_103410_315.jpg" },
+              { name: "500+40 GOLD", price: 800, img: "images/IMG_20261231_103410_315.jpg" }
+            ]
+          },
+          {
+            name: "STRIKE PASS / LEVEL UP",
+            items: [
+              { name: "Level Up Pass", price: 500, img: "images/IMG_20261231_103410_315.jpg" },
+              { name: "Strike Pass Elite", price: 700, img: "images/IMG_20261231_103410_315.jpg" },
+              { name: "Strike Pass Premium", price: 1500, img: "images/IMG_20261231_103410_315.jpg" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "telegram",
+        name: "TELEGRAM STAR AND PREMIUM",
+        image: "images/IMG_20261231_103410_357.jpg",
+        idLabel: "Telegram Username (@username) ያስገቡ",
+        subs: [
+          {
+            name: "STAR",
+            items: [
+              { name: "250 Stars", price: 900, img: "images/IMG_20261231_103410_245.jpg" },
+              { name: "350 Stars", price: 1200, img: "images/IMG_20261231_103410_245.jpg" },
+              { name: "500 Stars", price: 1650, img: "images/IMG_20261231_103410_245.jpg" },
+              { name: "750 Stars", price: 2500, img: "images/IMG_20261231_103410_245.jpg" },
+              { name: "1000 Stars", price: 3300, img: "images/IMG_20261231_103410_245.jpg" },
+              { name: "1500 Stars", price: 4800, img: "images/IMG_20261231_103410_245.jpg" },
+              { name: "2500 Stars", price: 8000, img: "images/IMG_20261231_103410_245.jpg" }
+            ]
+          },
+          {
+            name: "PREMIUM",
+            items: [
+              { name: "3 months premium", price: 2500, img: "images/IMG_20261231_103410_245.jpg" },
+              { name: "6 months premium", price: 3300, img: "images/IMG_20261231_103410_245.jpg" },
+              { name: "12 months premium", price: 6000, img: "images/IMG_20261231_103410_245.jpg" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "tiktok",
+        name: "TIKTOK COINS",
+        image: "images/IMG_20261231_103440_119.jpg",
+        idLabel: "TikTok Username (@username) ያስገቡ",
+        subs: [
+          {
+            name: "Coins",
+            items: [
+              { name: "100 Coins", price: 300, img: "images/IMG_20261231_103417_407.jpg" },
+              { name: "200 Coins", price: 500, img: "images/IMG_20261231_103417_407.jpg" },
+              { name: "250 Coins", price: 620, img: "images/IMG_20261231_103417_407.jpg" },
+              { name: "300 Coins", price: 750, img: "images/IMG_20261231_103417_407.jpg" },
+              { name: "500 Coins", price: 1200, img: "images/IMG_20261231_103417_407.jpg" },
+              { name: "800 Coins", price: 1800, img: "images/IMG_20261231_103417_407.jpg" },
+              { name: "1,000 Coins", price: 2250, img: "images/IMG_20261231_103417_407.jpg" },
+              { name: "1,500 Coins", price: 3400, img: "images/IMG_20261231_103417_407.jpg" },
+              { name: "2,000 Coins", price: 4500, img: "images/IMG_20261231_103417_407.jpg" },
+              { name: "2,500 Coins", price: 5700, img: "images/IMG_20261231_103417_407.jpg" },
+              { name: "3,000 Coins", price: 6900, img: "images/IMG_20261231_103417_407.jpg" },
+              { name: "4,000 Coins", price: 8950, img: "images/IMG_20261231_103417_407.jpg" }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const PAYMENT_ACCOUNTS = {
+      CBE: {
+        label: "CBE (የኢትዮጵያ ንግድ ባንክ)",
+        account: "1000670104994",
+        holder: "MELAKU MESAY",
+        logo: "images/IMG_20261231_103513_322.jpg"
+      },
+      TELEBIRR: {
+        label: "TELEBIRR",
+        account: "0907981883",
+        holder: "MASAMO",
+        logo: "images/IMG_20261231_103513_566.jpg"
+      }
+    };
+
+    let currentCat = null;
+    let currentSubIndex = 0;
+    let selectedPackage = null;
+    let playerId = "";
+    let paymentMethod = "CBE";
+
+    function renderHome() {
+      const grid = document.getElementById("categories-grid");
+      grid.innerHTML = CATALOG.map(cat => `
+        <div class="cat-card" onclick="openCategory('${cat.id}')">
+          <img src="${cat.image}" alt="${cat.name}" class="cat-img" onerror="this.src='https://via.placeholder.com/68?text=IMG'" />
+          <div class="cat-name">${cat.name}</div>
+        </div>
+      `).join("");
+    }
+
+    function hideAllViews() {
+      ["view-home", "view-packages", "view-id-check", "view-payment", "view-orders", "view-invite"]
+        .forEach(id => document.getElementById(id).classList.add("hidden"));
+      ["nav-home", "nav-orders", "nav-invite"]
+        .forEach(id => document.getElementById(id).classList.remove("active"));
+    }
+
+    function goHome() {
+      hideAllViews();
+      document.getElementById("view-home").classList.remove("hidden");
+      document.getElementById("nav-home").classList.add("active");
+      document.getElementById("back-btn").classList.add("hidden");
+      document.getElementById("header-title").textContent = "ALEXO GAME STORE";
+    }
+
+    function openCategory(catId) {
+      currentCat = CATALOG.find(c => c.id === catId);
+      currentSubIndex = 0;
+      hideAllViews();
+      document.getElementById("view-packages").classList.remove("hidden");
+      document.getElementById("back-btn").classList.remove("hidden");
+      document.getElementById("header-title").textContent = currentCat.name;
+      renderSubTabs();
+      renderPackages();
+    }
+
+    function renderSubTabs() {
+      const tabsEl = document.getElementById("sub-tabs");
+      if (currentCat.subs.length <= 1) {
+        tabsEl.innerHTML = "";
+        return;
+      }
+      tabsEl.innerHTML = currentCat.subs.map((sub, idx) => `
+        <button class="sub-tab ${idx === currentSubIndex ? "active" : ""}" onclick="switchSub(${idx})">
+          ${sub.name}
+        </button>
+      `).join("");
+    }
+
+    function switchSub(idx) {
+      currentSubIndex = idx;
+      renderSubTabs();
+      renderPackages();
+    }
+
+    function renderPackages() {
+      const sub = currentCat.subs[currentSubIndex];
+      const grid = document.getElementById("packages-grid");
+      grid.innerHTML = sub.items.map((item, idx) => `
+        <div class="pkg-card" onclick="selectPackage(${idx})">
+          <img src="${item.img}" alt="${item.name}" class="pkg-img" onerror="this.src='https://via.placeholder.com/58?text=PKG'" />
+          <div class="pkg-title">${item.name}</div>
+          <div class="pkg-price">${item.price.toLocaleString()} ETB</div>
+          <button class="buy-btn">BUY</button>
+        </div>
+      `).join("");
+    }
+
+    function selectPackage(itemIdx) {
+      const sub = currentCat.subs[currentSubIndex];
+      selectedPackage = sub.items[itemIdx];
+      hideAllViews();
+      document.getElementById("view-id-check").classList.remove("hidden");
+      document.getElementById("back-btn").classList.remove("hidden");
+      document.getElementById("selected-pkg-summary").textContent =
+        `${currentCat.name} (${sub.name}) — ${selectedPackage.name} | ${selectedPackage.price.toLocaleString()} ETB`;
+      document.getElementById("id-input-label").textContent = currentCat.idLabel;
+      document.getElementById("player-id-input").value = "";
+    }
+
+    function verifyAndGoPayment() {
+      const val = document.getElementById("player-id-input").value.trim();
+      if (val.length < 3) {
+        showToast("እባክዎ ትክክለኛ ID ወይም Username ያስገቡ!");
+        return;
+      }
+      playerId = val;
+      hideAllViews();
+      document.getElementById("view-payment").classList.remove("hidden");
+      document.getElementById("payment-summary").innerHTML =
+        `ፓኬጅ: <b>${selectedPackage.name}</b> | መጠን: <b>${selectedPackage.price.toLocaleString()} ETB</b><br>ID / Username: <b>${playerId}</b>`;
+    }
+
+    function selectPayment(method) {
+      paymentMethod = method;
+      document.getElementById("pay-cbe").classList.toggle("selected", method === "CBE");
+      document.getElementById("pay-telebirr").classList.toggle("selected", method === "TELEBIRR");
+    }
+
+    function submitOrder() {
+      const txRef = document.getElementById("tx-ref-input").value.trim() || "አልተሰጠም";
+      const accountInfo = PAYMENT_ACCOUNTS[paymentMethod];
+
+      const order = {
+        id: "ORD-" + Math.floor(100000 + Math.random() * 900000),
+        category: currentCat.name,
+        item: selectedPackage.name,
+        price: selectedPackage.price,
+        playerId,
+        paymentMethod,
+        paymentAccount: accountInfo.account,
+        paymentHolder: accountInfo.holder,
+        txRef,
+        status: "Pending (በመጠባበቅ ላይ)",
+        date: new Date().toLocaleString()
+      };
+
+      const orders = JSON.parse(localStorage.getItem("eg_orders") || "[]");
+      orders.unshift(order);
+      localStorage.setItem("eg_orders", JSON.stringify(orders));
+
+      if (tg) {
+        tg.sendData(JSON.stringify(order));
+      }
+
+      showToast("ትዕዛዝዎ በተሳካ ሁኔታ ተመዝግቧል!");
+      document.getElementById("tx-ref-input").value = "";
+      setTimeout(() => showOrders(), 600);
+    }
+
+    function showOrders() {
+      hideAllViews();
+      document.getElementById("view-orders").classList.remove("hidden");
+      document.getElementById("nav-orders").classList.add("active");
+      document.getElementById("back-btn").classList.add("hidden");
+      document.getElementById("header-title").textContent = "My Orders";
+
+      const orders = JSON.parse(localStorage.getItem("eg_orders") || "[]");
+      const list = document.getElementById("orders-list");
+      if (orders.length === 0) {
+        list.innerHTML = `<div class="box" style="text-align:center; color:var(--muted);">እስካሁን ምንም ትዕዛዝ የለም።</div>`;
+        return;
+      }
+
+      list.innerHTML = orders.map(o => `
+        <div class="order-item">
+          <div class="order-header">
+            <span>${o.item} (${o.category})</span>
+            <span class="status-badge">${o.status}</span>
+          </div>
+          <div class="order-meta">
+            Order ID: <b>${o.id}</b><br>
+            Player ID: <b>${o.playerId}</b><br>
+            ዋጋ: <b>${o.price.toLocaleString()} ETB</b> (${o.paymentMethod})<br>
+            Ref: ${o.txRef} | ${o.date}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function showInvite() {
+      hideAllViews();
+      document.getElementById("view-invite").classList.remove("hidden");
+      document.getElementById("nav-invite").classList.add("active");
+      document.getElementById("back-btn").classList.add("hidden");
+      document.getElementById("header-title").textContent = "Invite Friends";
+    }
+
+    function copyText(txt) {
+      navigator.clipboard?.writeText(txt);
+      showToast(`ኮፒ ተደርጓል: ${txt}`);
+    }
+
+    function copyInviteLink() {
+      const link = document.getElementById("invite-link-input").value;
+      navigator.clipboard?.writeText(link);
+      showToast("Invite Link ኮፒ ተደርጓል!");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => (t.style.display = "none"), 2400);
+    }
+
+    function createSnow() {
+      const container = document.getElementById("snow-container");
+      if (!container) return;
+      const count = 28;
+      for (let i = 0; i < count; i++) {
+        const flake = document.createElement("div");
+        flake.className = "snowflake";
+        flake.textContent = "❄";
+        flake.style.left = Math.random() * 100 + "vw";
+        flake.style.fontSize = Math.random() * 10 + 10 + "px";
+        flake.style.animationDuration = Math.random() * 5 + 5 + "s";
+        flake.style.animationDelay = Math.random() * 5 + "s";
+        flake.style.opacity = Math.random() * 0.7 + 0.3;
+        container.appendChild(flake);
+      }
+    }
+
+    renderHome();
+    createSnow();
+  </script>
+</body>
+</html>
