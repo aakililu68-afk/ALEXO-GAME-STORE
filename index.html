@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ALEXO GAME STORE</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #070d19;
+      --card: rgba(19, 31, 56, 0.85);
+      --card-hover: rgba(30, 49, 86, 0.95);
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --success: #22c55e;
+      --border: rgba(148, 163, 184, 0.2);
+      --gold: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #0f1f3d 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 85px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Snow Canvas (የበረዶ ብናኝ) */
+    #snow-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* Header */
+    header {
+      background: rgba(7, 13, 25, 0.8);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+      display: block;
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #fff, #7dd3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand p {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .back-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .back-btn:active { transform: scale(0.95); }
+
+    /* Container */
+    .container {
+      padding: 14px;
+      max-width: 540px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-weight: 700;
+    }
+
+    /* Main Grid (6 Buttons) */
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .game-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .game-card:active {
+      transform: scale(0.96);
+      border-color: var(--accent);
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+
+    .game-img-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      background: #0b1220;
+    }
+
+    .game-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .game-label {
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      line-height: 1.25;
+      background: rgba(10, 18, 34, 0.9);
+      flex-grow: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Sub-category Buttons */
+    .sub-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .sub-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .sub-btn:active {
+      transform: scale(0.98);
+      border-color: var(--accent);
+      background: var(--card-hover);
+    }
+
+    .sub-btn .sub-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sub-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    /* Package Grid */
+    .pkg-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .pkg-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .pkg-card:active {
+      transform: scale(0.97);
+      border-color: var(--accent);
+    }
+
+    .pkg-card img {
+      width: 58px;
+      height: 58px;
+      border-radius: 12px;
+      object-fit: cover;
+      margin-bottom: 8px;
+      background: #0b1220;
+    }
+
+    .pkg-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .pkg-price {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    /* Panel (ID Check & Payment) */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      backdrop-filter: blur(10px);
+    }
+
+    .summary-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(7, 13, 25, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 14px;
+    }
+
+    .summary-box img {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+
+    .summary-info h4 { font-size: 0.92rem; font-weight: 700; }
+    .summary-info p { font-size: 0.85rem; color: var(--accent); font-weight: 800; margin-top: 2px; }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(7, 13, 25, 0.85);
+      color: var(--text);
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    .id-verified-box {
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #86efac;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+
+    /* Payment Cards */
+    .pay-methods {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .pay-card {
+      background: rgba(7, 13, 25, 0.75);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .pay-card.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+
+    .pay-card img {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      object-fit: contain;
+      background: #fff;
+      padding: 4px;
+      margin-bottom: 6px;
+    }
+
+    .pay-card div {
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    .account-box {
+      background: rgba(7, 13, 25, 0.85);
+      border: 1px dashed var(--accent);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+    }
+
+    .copy-btn {
+      background: var(--accent);
+      color: #070d19;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn-success {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Order History */
+    .order-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+    }
+
+    .order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .status-badge {
+      background: rgba(251, 191, 36, 0.2);
+      color: var(--gold);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(7, 13, 25, 0.92);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0 12px;
+      z-index: 60;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .nav-btn.active { color: var(--accent); }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- የበረዶ ብናኝ (Falling Snow) -->
+  <canvas id="snow-canvas"></canvas>
+
+  <header>
+    <div class="brand">
+      <img src="IMG_20261231_103410_400.jpg" alt="ALEXO GAME STORE" class="brand-icon" />
+      <div>
+        <h1>ALEXO GAME STORE</h1>
+        <p>Fast &amp; Trusted Top-Up</p>
+      </div>
+    </div>
+    <button id="header-back-btn" class="back-btn hidden" onclick="goBack()">← Back</button>
+  </header>
+
+  <main class="container">
+    <!-- STEP 1: HOME (6 Main Buttons) -->
+    <section id="view-home">
+      <div class="section-title">
+        <span>🎮 Categories</span>
+        <span class="step-badge">Select Game</span>
+      </div>
+      <div class="game-grid" id="main-grid"></div>
+    </section>
+
+    <!-- STEP 2: SUB-CATEGORIES -->
+    <section id="view-sub" class="hidden">
+      <div class="section-title">
+        <span id="sub-title">Select Option</span>
+        <span class="step-badge">Step 2</span>
+      </div>
+      <div class="sub-grid" id="sub-grid"></div>
+    </section>
+
+    <!-- STEP 3: PACKAGES -->
+    <section id="view-packages" class="hidden">
+      <div class="section-title">
+        <span id="pkg-title">Packages</span>
+        <span class="step-badge">Choose Package</span>
+      </div>
+      <div class="pkg-grid" id="pkg-grid"></div>
+    </section>
+
+    <!-- STEP 4: ID CHECK -->
+    <section id="view-idcheck" class="hidden">
+      <div class="section-title">
+        <span>🔍 ID Check</span>
+        <span class="step-badge">Verify Account</span>
+      </div>
+      <div class="panel">
+        <div class="summary-box">
+          <img id="id-pkg-img" src="" alt="" />
+          <div class="summary-info">
+            <h4 id="id-pkg-name"></h4>
+            <p id="id-pkg-price"></p>
+          </div>
+        </div>
+
+        <label for="player-id-input" id="player-id-label">Player ID / Username</label>
+        <input type="text" id="player-id-input" placeholder="Enter Player ID or @username" />
+
+        <div id="id-verified-msg" class="id-verified-box hidden"></div>
+
+        <button class="btn-primary" id="verify-btn" onclick="verifyId()">Check &amp; Verify ID</button>
+        <button class="btn-success hidden" id="to-payment-btn" style="margin-top: 10px;" onclick="goToPayment()">
+          Continue to Payment →
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 5: PAYMENT METHOD -->
+    <section id="view-payment" class="hidden">
+      <div class="section-title">
+        <span>💳 Payment Method</span>
+        <span class="step-badge">Final Step</span>
+      </div>
+      <div class="panel">
+        <div class="summary-box">
+          <img id="pay-pkg-img" src="" alt="" />
+          <div class="summary-info">
+            <h4 id="pay-pkg-name"></h4>
+            <p id="pay-pkg-price"></p>
+            <small id="pay-id-display" style="color: var(--muted);"></small>
+          </div>
+        </div>
+
+        <label>Select Payment Method</label>
+        <div class="pay-methods">
+          <div class="pay-card selected" id="pay-card-cbe" onclick="selectPayment('CBE')">
+            <img src="IMG_20261231_103513_322.jpg" alt="CBE" />
+            <div>CBE</div>
+          </div>
+          <div class="pay-card" id="pay-card-telebirr" onclick="selectPayment('TELEBIRR')">
+            <img src="IMG_20261231_103513_566.jpg" alt="Telebirr" />
+            <div>Telebirr</div>
+          </div>
+        </div>
+
+        <div class="account-box">
+          <div id="account-details">
+            <strong>CBE:</strong> 1000670104994<br />
+            <small style="color: var(--muted);">MELAKU MESAY</small>
+          </div>
+          <button class="copy-btn" onclick="copyPaymentAccount()">Copy</button>
+        </div>
+
+        <label for="tx-ref-input">Transaction ID / Reference Number</label>
+        <input type="text" id="tx-ref-input" placeholder="Paste SMS / Transaction ID here" />
+
+        <button class="btn-success" onclick="submitOrder()">✅ Confirm &amp; Place Order</button>
+      </div>
+    </section>
+
+    <!-- ORDERS VIEW -->
+    <section id="view-orders" class="hidden">
+      <div class="section-title"><span>📦 My Orders</span></div>
+      <div id="orders-container"></div>
+    </section>
+
+    <!-- INVITE VIEW -->
+    <section id="view-invite" class="hidden">
+      <div class="section-title"><span>🎁 Invite Friends</span></div>
+      <div class="panel">
+        <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 12px;">
+          Share your link with friends to invite them to ALEXO GAME STORE!
+        </p>
+        <div class="account-box">
+          <span id="invite-link-text" style="font-size: 0.78rem; word-break: break-all;">
+            https://t.me/ALEXO_GAME_STORE_BOT?start=ref_user
+          </span>
+          <button class="copy-btn" onclick="copyInviteLink()">Copy</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-store" onclick="switchTab('store')">🛒<span>Store</span></button>
+    <button class="nav-btn" id="nav-orders" onclick="switchTab('orders')">📦<span>Orders</span></button>
+    <button class="nav-btn" id="nav-invite" onclick="switchTab('invite')">🎁<span>Invite</span></button>
+  </nav>
+
+  <script>
+    // Telegram WebApp Init
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const user = tg.initDataUnsafe?.user;
+      if (user?.id) {
+        document.getElementById('invite-link-text').innerText =
+          `https://t.me/ALEXO_GAME_STORE_BOT?start=ref_${user.id}`;
+      }
+    }
+
+    // Store Data (Exact names & image filenames)
+    const STORE_DATA = [
+      {
+        id: "pubg",
+        name: "PUBG mobile",
+        image: "IMG_20261231_103440_011.jpg",
+        idLabel: "PUBG Mobile Player ID",
+        subs: [
+          {
+            id: "uc",
+            name: "UC",
+            image: "IMG_20261231_103513_103.jpg",
+            packages: [
+              { name: "60 UC", price: "200.00 ETB", img: "IMG_20261231_103513_103.jpg" },
+              { name: "120 UC", price: "380.00 ETB", img: "IMG_20261231_103513_103.jpg" },
+              { name: "180 UC", price: "550.00 ETB", img: "IMG_20261231_103513_103.jpg" },
+              { name: "325 UC", price: "930.00 ETB", img: "IMG_20261231_103513_145.jpg" },
+              { name: "385 UC", price: "1,100.00 ETB", img: "IMG_20261231_103513_145.jpg" },
+              { name: "660 UC", price: "1,800.00 ETB", img: "IMG_20261231_103513_145.jpg" },
+              { name: "720 UC", price: "2,000.00 ETB", img: "IMG_20261231_103513_145.jpg" },
+              { name: "780 UC", price: "2,150.00 ETB", img: "IMG_20261231_103513_145.jpg" },
+              { name: "985 UC", price: "2,750.00 ETB", img: "IMG_20261231_103513_145.jpg" },
+              { name: "1,800 UC", price: "4,450.00 ETB", img: "IMG_20261231_103513_145.jpg" },
+              { name: "2,125 UC", price: "5,400.00 ETB", img: "IMG_20261231_103513_145.jpg" },
+              { name: "3,850 UC", price: "9,000.00 ETB", img: "IMG_20261231_103513_145.jpg" }
+            ]
+          },
+          {
+            id: "prime",
+            name: "PRIME",
+            image: "IMG_20261231_103430_516.jpg",
+            packages: [
+              { name: "Prime (1 Month)", price: "200.00 ETB", img: "IMG_20261231_103430_516.jpg" },
+              { name: "Prime (3 Months)", price: "650.00 ETB", img: "IMG_20261231_103430_516.jpg" },
+              { name: "Prime Plus (1 Month)", price: "1,800.00 ETB", img: "IMG_20261231_103430_516.jpg" },
+              { name: "Prime (12 Months)", price: "2,250.00 ETB", img: "IMG_20261231_103430_516.jpg" },
+              { name: "Prime Plus (6 Months)", price: "10,800.00 ETB", img: "IMG_20261231_103430_516.jpg" },
+              { name: "Prime Plus (12 Months)", price: "21,500.00 ETB", img: "IMG_20261231_103430_516.jpg" }
+            ]
+          },
+          {
+            id: "mythic",
+            name: "MYTHIC",
+            image: "IMG_20261231_103440_011.jpg",
+            packages: [
+              { name: "Mythic Emblem Value Pack", price: "770.00 ETB", img: "IMG_20261231_103440_011.jpg" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "freefire",
+        name: "FREE FIRE",
+        image: "IMG_20261231_103439_764.jpg",
+        idLabel: "Free Fire Player ID",
+        packages: [
+          { name: "100 + 10 Global", price: "250.00 ETB", img: "IMG_20261231_103430_489.jpg" },
+          { name: "210 + 21 Global", price: "500.00 ETB", img: "IMG_20261231_103430_489.jpg" },
+          { name: "530 + 53 Global", price: "1,000.00 ETB", img: "IMG_20261231_103430_489.jpg" },
+          { name: "1,080 + 108 Global", price: "2,000.00 ETB", img: "IMG_20261231_103430_489.jpg" },
+          { name: "2,200 + 220 Global", price: "3,900.00 ETB", img: "IMG_20261231_103430_489.jpg" }
+        ]
+      },
+      {
+        id: "cod",
+        name: "CALL OF DUTY",
+        image: "IMG_20261231_103439_969.jpg",
+        idLabel: "Call of Duty Player ID",
+        packages: [
+          { name: "420 CP", price: "1,000.00 ETB", img: "IMG_20261231_103417_692.jpg" },
+          { name: "880 CP", price: "2,000.00 ETB", img: "IMG_20261231_103417_692.jpg" },
+          { name: "2,400 CP", price: "5,000.00 ETB", img: "IMG_20261231_103417_692.jpg" },
+          { name: "5,000 CP", price: "10,000.00 ETB", img: "IMG_20261231_103417_692.jpg" },
+          { name: "10,800 CP", price: "20,000.00 ETB", img: "IMG_20261231_103417_692.jpg" }
+        ]
+      },
+      {
+        id: "bloodstrike",
+        name: "BLOOD STRIKE",
+        image: "IMG_20261231_103410_315.jpg",
+        idLabel: "Blood Strike Player ID",
+        subs: [
+          {
+            id: "bs-gold",
+            name: "BLOOD STRIKE",
+            image: "IMG_20261231_103410_315.jpg",
+            packages: [
+              { name: "1,000 + 100 GOLD", price: "1,800 ETB", img: "IMG_20261231_103410_315.jpg" },
+              { name: "2,000 + 260 GOLD", price: "3,500 ETB", img: "IMG_20261231_103410_315.jpg" },
+              { name: "5,000 + 800 GOLD", price: "8,000 ETB", img: "IMG_20261231_103410_315.jpg" }
+            ]
+          },
+          {
+            id: "bs-pass",
+            name: "STRIKE PASS/ LEVEL UP",
+            image: "IMG_20261231_103410_315.jpg",
+            packages: [
+              { name: "Strike Pass (Ask Price)", price: "Contact Admin", img: "IMG_20261231_103410_315.jpg" },
+              { name: "Level Up Pack (Ask Price)", price: "Contact Admin", img: "IMG_20261231_103410_315.jpg" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "telegram",
+        name: "TELEGRAM STAR AND PIRIMUM",
+        image: "IMG_20261231_103410_357.jpg",
+        idLabel: "Telegram @username",
+        subs: [
+          {
+            id: "tg-start",
+            name: "START",
+            image: "IMG_20261231_103410_245.jpg",
+            packages: [
+              { name: "250 Stars", price: "900 ETB", img: "IMG_20261231_103410_245.jpg" },
+              { name: "350 Stars", price: "1,200 ETB", img: "IMG_20261231_103410_245.jpg" },
+              { name: "500 Stars", price: "1,650 ETB", img: "IMG_20261231_103410_245.jpg" },
+              { name: "750 Stars", price: "2,500 ETB", img: "IMG_20261231_103410_245.jpg" },
+              { name: "1,000 Stars", price: "3,300 ETB", img: "IMG_20261231_103410_245.jpg" },
+              { name: "1,500 Stars", price: "4,800 ETB", img: "IMG_20261231_103410_245.jpg" },
+              { name: "2,500 Stars", price: "8,000 ETB", img: "IMG_20261231_103410_245.jpg" }
+            ]
+          },
+          {
+            id: "tg-premium",
+            name: "PIRIMUM",
+            image: "IMG_20261231_103430_516.jpg",
+            packages: [
+              { name: "3 months premium", price: "2,500 ETB", img: "IMG_20261231_103430_516.jpg" },
+              { name: "6 months premium", price: "3,300 ETB", img: "IMG_20261231_103430_516.jpg" },
+              { name: "12 months premium", price: "6,000 ETB", img: "IMG_20261231_103430_516.jpg" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "tiktok",
+        name: "TIKTOK CONS",
+        image: "IMG_20261231_103440_119.jpg",
+        idLabel: "TikTok @username",
+        packages: [
+          { name: "100 Coin", price: "300 ETB", img: "IMG_20261231_103417_407.jpg" },
+          { name: "200 Coins", price: "500.00 ETB", img: "IMG_20261231_103417_407.jpg" },
+          { name: "250 Coins", price: "620.00 ETB", img: "IMG_20261231_103417_407.jpg" },
+          { name: "300 Coins", price: "750.00 ETB", img: "IMG_20261231_103417_407.jpg" },
+          { name: "500 Coins", price: "1,200.00 ETB", img: "IMG_20261231_103417_407.jpg" },
+          { name: "800 Coins", price: "1,800.00 ETB", img: "IMG_20261231_103417_407.jpg" },
+          { name: "1,000 Coins", price: "2,250.00 ETB", img: "IMG_20261231_103417_407.jpg" },
+          { name: "1,500 Coins", price: "3,400.00 ETB", img: "IMG_20261231_103417_407.jpg" },
+          { name: "2,000 Coins", price: "4,500.00 ETB", img: "IMG_20261231_103417_407.jpg" },
+          { name: "2,500 Coins", price: "5,700.00 ETB", img: "IMG_20261231_103417_407.jpg" },
+          { name: "3,000 Coins", price: "6,900.00 ETB", img: "IMG_20261231_103417_407.jpg" },
+          { name: "4,000 Coins", price: "8,950.00 ETB", img: "IMG_20261231_103417_407.jpg" }
+        ]
+      }
+    ];
+
+    const PAYMENTS = {
+      CBE: { label: "CBE", account: "1000670104994", holder: "MELAKU MESAY" },
+      TELEBIRR: { label: "Telebirr", account: "0907981883", holder: "MASAMO" }
+    };
+
+    // App State
+    let historyStack = ["view-home"];
+    let selectedGame = null;
+    let selectedSub = null;
+    let selectedPkg = null;
+    let verifiedId = "";
+    let selectedPayment = "CBE";
+
+    // Render Home (6 Buttons)
+    function renderHome() {
+      const grid = document.getElementById("main-grid");
+      grid.innerHTML = "";
+      STORE_DATA.forEach(game => {
+        const card = document.createElement("div");
+        card.className = "game-card";
+        card.innerHTML = `
+          <div class="game-img-wrap">
+            <img src="${game.image}" alt="${game.name}" />
+          </div>
+          <div class="game-label">${game.name}</div>
+        `;
+        card.onclick = () => openGame(game);
+        grid.appendChild(card);
+      });
+    }
+
+    function openGame(game) {
+      selectedGame = game;
+      selectedSub = null;
+      if (game.subs && game.subs.length > 0) {
+        document.getElementById("sub-title").innerText = game.name;
+        const subGrid = document.getElementById("sub-grid");
+        subGrid.innerHTML = "";
+        game.subs.forEach(sub => {
+          const btn = document.createElement("button");
+          btn.className = "sub-btn";
+          btn.innerHTML = `
+            <div class="sub-left">
+              <img class="sub-thumb" src="${sub.image}" alt="${sub.name}" />
+              <span>${sub.name}</span>
+            </div>
+            <span>→</span>
+          `;
+          btn.onclick = () => {
+            selectedSub = sub;
+            openPackages(sub.name, sub.packages);
+          };
+          subGrid.appendChild(btn);
+        });
+        navigateTo("view-sub");
+      } else {
+        openPackages(game.name, game.packages);
+      }
+    }
+
+    function openPackages(title, packages) {
+      document.getElementById("pkg-title").innerText = title;
+      const pkgGrid = document.getElementById("pkg-grid");
+      pkgGrid.innerHTML = "";
+      packages.forEach(pkg => {
+        const card = document.createElement("div");
+        card.className = "pkg-card";
+        card.innerHTML = `
+          <img src="${pkg.img}" alt="${pkg.name}" />
+          <div class="pkg-name">${pkg.name}</div>
+          <div class="pkg-price">${pkg.price}</div>
+        `;
+        card.onclick = () => openIdCheck(pkg);
+        pkgGrid.appendChild(card);
+      });
+      navigateTo("view-packages");
+    }
+
+    function openIdCheck(pkg) {
+      selectedPkg = pkg;
+      verifiedId = "";
+      document.getElementById("id-pkg-img").src = pkg.img;
+      document.getElementById("id-pkg-name").innerText =
+        `${selectedGame.name}${selectedSub ? " • " + selectedSub.name : ""} • ${pkg.name}`;
+      document.getElementById("id-pkg-price").innerText = pkg.price;
+      document.getElementById("player-id-label").innerText = selectedGame.idLabel;
+      document.getElementById("player-id-input").value = "";
+      document.getElementById("id-verified-msg").classList.add("hidden");
+      document.getElementById("to-payment-btn").classList.add("hidden");
+      navigateTo("view-idcheck");
+    }
+
+    function verifyId() {
+      const val = document.getElementById("player-id-input").value.trim();
+      if (val.length < 3) {
+        alert("Please enter a valid Player ID or Username.");
+        return;
+      }
+      verifiedId = val;
+      const msg = document.getElementById("id-verified-msg");
+      msg.innerText = `✅ ID Verified: ${verifiedId} — Ready to continue.`;
+      msg.classList.remove("hidden");
+      document.getElementById("to-payment-btn").classList.remove("hidden");
+    }
+
+    function goToPayment() {
+      document.getElementById("pay-pkg-img").src = selectedPkg.img;
+      document.getElementById("pay-pkg-name").innerText =
+        `${selectedGame.name} • ${selectedPkg.name}`;
+      document.getElementById("pay-pkg-price").innerText = selectedPkg.price;
+      document.getElementById("pay-id-display").innerText = `ID: ${verifiedId}`;
+      document.getElementById("tx-ref-input").value = "";
+      selectPayment("CBE");
+      navigateTo("view-payment");
+    }
+
+    function selectPayment(method) {
+      selectedPayment = method;
+      document.getElementById("pay-card-cbe").classList.toggle("selected", method === "CBE");
+      document.getElementById("pay-card-telebirr").classList.toggle("selected", method === "TELEBIRR");
+      const info = PAYMENTS[method];
+      document.getElementById("account-details").innerHTML =
+        `<strong>${info.label}:</strong> ${info.account}<br><small style="color: var(--muted);">${info.holder}</small>`;
+    }
+
+    function copyPaymentAccount() {
+      const acc = PAYMENTS[selectedPayment].account;
+      navigator.clipboard.writeText(acc);
+      alert(`${PAYMENTS[selectedPayment].label} copied: ${acc}`);
+    }
+
+    function copyInviteLink() {
+      const link = document.getElementById("invite-link-text").innerText;
+      navigator.clipboard.writeText(link);
+      alert("Invite link copied!");
+    }
+
+    function submitOrder() {
+      const txRef = document.getElementById("tx-ref-input").value.trim();
+      if (!txRef) {
+        alert("Please enter your Transaction ID / Reference Number.");
+        return;
+      }
+
+      const order = {
+        id: "ORD-" + Date.now().toString().slice(-6),
+        game: selectedGame.name,
+        sub: selectedSub ? selectedSub.name : "",
+        pkg: selectedPkg.name,
+        price: selectedPkg.price,
+        playerId: verifiedId,
+        payment: selectedPayment,
+        txRef,
+        status: "Pending",
+        date: new Date().toLocaleString()
+      };
+
+      const orders = JSON.parse(localStorage.getItem("alexo_orders") || "[]");
+      orders.unshift(order);
+      localStorage.setItem("alexo_orders", JSON.stringify(orders));
+
+      if (tg && tg.sendData) {
+        tg.sendData(JSON.stringify(order));
+      }
+
+      alert(`✅ Order Placed!\nOrder ID: ${order.id}\nStatus: Pending Verification`);
+      switchTab("orders");
+    }
+
+    function renderOrders() {
+      const container = document.getElementById("orders-container");
+      const orders = JSON.parse(localStorage.getItem("alexo_orders") || "[]");
+      if (orders.length === 0) {
+        container.innerHTML = `<div class="panel" style="text-align:center;color:var(--muted);">No orders yet.</div>`;
+        return;
+      }
+      container.innerHTML = orders.map(o => `
+        <div class="order-item">
+          <div class="order-top">
+            <span>${o.game} • ${o.pkg}</span>
+            <span class="status-badge">${o.status}</span>
+          </div>
+          <div style="color:var(--muted);line-height:1.5;">
+            ID: <strong style="color:var(--text);">${o.playerId}</strong><br>
+            Price: <strong style="color:var(--accent);">${o.price}</strong><br>
+            Pay: ${o.payment} (${o.txRef})<br>
+            <small>${o.id} • ${o.date}</small>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Navigation Helpers
+    const ALL_VIEWS = ["view-home", "view-sub", "view-packages", "view-idcheck", "view-payment", "view-orders", "view-invite"];
+
+    function showView(viewId) {
+      ALL_VIEWS.forEach(id => document.getElementById(id).classList.add("hidden"));
+      document.getElementById(viewId).classList.remove("hidden");
+      const backBtn = document.getElementById("header-back-btn");
+      backBtn.classList.toggle("hidden", historyStack.length <= 1 || viewId === "view-home" || viewId === "view-orders" || viewId === "view-invite");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function navigateTo(viewId) {
+      historyStack.push(viewId);
+      showView(viewId);
+    }
+
+    function goBack() {
+      if (historyStack.length > 1) {
+        historyStack.pop();
+        showView(historyStack[historyStack.length - 1]);
+      }
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(`nav-${tab}`).classList.add("active");
+      if (tab === "store") {
+        historyStack = ["view-home"];
+        showView("view-home");
+      } else if (tab === "orders") {
+        renderOrders();
+        showView("view-orders");
+      } else if (tab === "invite") {
+        showView("view-invite");
+      }
+    }
+
+    // Snowfall Animation (የበረዶ ብናኝ)
+    (function initSnow() {
+      const canvas = document.getElementById("snow-canvas");
+      const ctx = canvas.getContext("2d");
+      let width, height, flakes = [];
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+
+      function createFlakes() {
+        flakes = Array.from({ length: 45 }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 2.4 + 0.8,
+          d: Math.random() * 1.2 + 0.4,
+          drift: (Math.random() - 0.5) * 0.6,
+          alpha: Math.random() * 0.55 + 0.25
+        }));
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+        flakes.forEach(f => {
+          ctx.beginPath();
+          ctx.fillStyle = `rgba(224, 242, 254, ${f.alpha})`;
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          f.y += f.d;
+          f.x += f.drift;
+          if (f.y > height + 5) {
+            f.y = -5;
+            f.x = Math.random() * width;
+          }
+          if (f.x > width + 5) f.x = -5;
+          if (f.x < -5) f.x = width + 5;
+        });
+        requestAnimationFrame(draw);
+      }
+
+      resize();
+      createFlakes();
+      draw();
+      window.addEventListener("resize", resize);
+    })();
+
+    // Boot
+    renderHome();
+  </script>
+</body>
+</html>
